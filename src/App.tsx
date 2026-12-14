@@ -1,30 +1,16 @@
-import { useReducer } from 'react';
 import { SavedLocations } from './components/SavedLocations/SavedLocations';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { WeatherCard } from './components/WeatherCard/WeatherCard';
+import { useSavedLocations } from './hooks/useSavedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
-import { savedLocationsReducer } from './state/savedLocationsReducer';
-import type { SearchWeatherResult } from './types/weather';
 
 export function App() {
   const { status, result, error, search } = useWeatherSearch();
-  const [savedLocations, dispatch] = useReducer(savedLocationsReducer, []);
+  const { locations, addLocation, removeLocation, refetchLocation } = useSavedLocations();
 
   const isCurrentResultSaved = result
-    ? savedLocations.some((location) => location.id === result.id)
+    ? locations.some((location) => location.id === result.id)
     : false;
-
-  function handleSave(location: SearchWeatherResult) {
-    dispatch({ type: 'ADD', payload: location });
-  }
-
-  function handleRemove(id: string) {
-    dispatch({ type: 'REMOVE', payload: { id } });
-  }
-
-  function handleRefetch(id: string) {
-    dispatch({ type: 'REFETCH_START', payload: { id } });
-  }
 
   return (
     <main>
@@ -39,16 +25,16 @@ export function App() {
           status={status}
           result={result}
           error={error}
-          onSave={handleSave}
+          onSave={addLocation}
           isSaved={isCurrentResultSaved}
         />
       </section>
       <section aria-labelledby="saved-heading">
         <h2 id="saved-heading">Saved Locations</h2>
         <SavedLocations
-          locations={savedLocations}
-          onRefetch={handleRefetch}
-          onRemove={handleRemove}
+          locations={locations}
+          onRefetch={refetchLocation}
+          onRemove={removeLocation}
         />
       </section>
     </main>
