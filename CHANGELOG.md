@@ -89,3 +89,22 @@
 
 - Ленивая инициализация `useState(() => ...)` для однократного чтения `localStorage`.
 - Хранение `Map<string, AbortController>` в `useRef` для параллельных независимых запросов с защитой от дубликатов и корректным cleanup при удалении элемента и unmount.
+
+## Сессия 6 — Error Boundary и тестовая кнопка ошибки (2026-12-14)
+
+### Что сделано
+
+- Реализован классовый компонент `ErrorBoundary` (`src/components/ErrorBoundary/ErrorBoundary.tsx`) с `getDerivedStateFromError`, `componentDidCatch` (логирование ошибки), fallback UI и кнопкой восстановления **Try again**.
+- Создан компонент `ErrorTrigger` (`src/components/ErrorTrigger/ErrorTrigger.tsx`), который переводит локальный state в `true` по клику и выбрасывает ошибку во время рендера.
+- В `App.tsx` содержимое вынесено в `WeatherDashboard` и обёрнуто в `ErrorBoundary`.
+- Проверены перехват ошибки, логирование в консоль, восстановление UI, а также `format`, `lint` и `build`.
+  WeatherDashboard вынесен в отдельный компонент
+
+### Решения и обоснования
+
+- **`WeatherDashboard`** вынесен в отдельный компонент. `App.tsx` отвечает только за корневую обёртку (`ErrorBoundary`), а `WeatherDashboard.tsx` — за композицию самого дашборда.
+
+### Разобранные концепции
+
+- Почему `ErrorBoundary` в React реализуется классовым компонентом (`getDerivedStateFromError` и `componentDidCatch` не имеют аналогов среди хуков).
+- Почему ошибка для проверки `ErrorBoundary` должна выбрасываться во время рендера, а не внутри обработчика `onClick`.
