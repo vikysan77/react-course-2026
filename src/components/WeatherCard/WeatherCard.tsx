@@ -5,9 +5,11 @@ interface WeatherCardProps {
   status: Status;
   result: SearchWeatherResult | null;
   error: string | null;
+  onSave: (result: SearchWeatherResult) => void;
+  isSaved: boolean;
 }
 
-export function WeatherCard({ status, result, error }: WeatherCardProps) {
+export function WeatherCard({ status, result, error, onSave, isSaved }: WeatherCardProps) {
   if (status === 'loading') {
     return <output aria-live="polite">Loading weather...</output>;
   }
@@ -27,6 +29,9 @@ export function WeatherCard({ status, result, error }: WeatherCardProps) {
         <p>{temperature}</p>
         <p>{description}</p>
         <p>Updated at: {updatedAt}</p>
+        <button type="button" onClick={() => onSave(result)}>
+          {isSaved ? 'Update saved location' : 'Save location'}
+        </button>
       </article>
     );
   }
