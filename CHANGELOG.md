@@ -108,3 +108,26 @@
 
 - Почему `ErrorBoundary` в React реализуется классовым компонентом (`getDerivedStateFromError` и `componentDidCatch` не имеют аналогов среди хуков).
 - Почему ошибка для проверки `ErrorBoundary` должна выбрасываться во время рендера, а не внутри обработчика `onClick`.
+
+## Сессия 7 — Юнит-тесты и проверка покрытия (2026-12-14)
+
+### Что сделано
+
+- Написаны юнит-тесты на Vitest + React Testing Library для:
+  - утилит форматирования (`weatherFormat.test.ts`);
+  - редьюсера (`savedLocationsReducer.test.ts`);
+  - API-модуля (`weather.test.ts`);
+  - кастомных хуков (`useLocalStorage.test.ts` и `useSavedLocations/test.ts` через `renderHook`);
+  - компонентов (`SearchBar`, `WeatherCard`, `SavedLocations`, `ErrorBoundary` + `ErrorTrigger`) и основного пользовательского сценария в `App.test.tsx`.
+- Все сетевые вызовы замоканы через `vi.spyOn(globalThis, "fetch")`; реальные запросы в сеть в тестах отсутствуют.
+- Проверены покрытие кода (statements ≥ 80%, branches/functions/lines ≥ 50%), `format`, `lint` и `build`.
+
+### Решения и обоснования
+
+- **Стратегия тестирования (поведение vs детали реализации):** тесты проверяют видимое пользователю поведение (поиск по доступным ролям и меткам `getByRole`, `getByLabelText`, `findByText`, переходы `loading → success/error`, сохранение/обновление/удаление локаций, перехват ошибки и восстановление в `ErrorBoundary`), а также публичный контракт чистых модулей (`savedLocationsReducer`, `useLocalStorage`, `weather.ts`). Внутренние детали реализации (имена стейтов, количество рендеров) не тестируются, чтобы тесты оставались устойчивыми к рефакторингу.
+
+### Разобранные концепции
+
+- Тестирование кастомных хуков через `renderHook` и `act`.
+- Мокирование `globalThis.fetch` с помощью `vi.spyOn` и очистка моков в `afterEach`.
+- Тестирование `ErrorBoundary` с перехватом `console.error` для проверки логирования при чистом выводе тестов.
